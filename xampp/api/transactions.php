@@ -1,0 +1,3 @@
+<?php
+require_once __DIR__.'/../lib/bootstrap.php';
+endpoint(function($method){requireMethod($method,'GET');$u=actor();[$year,$dept]=readScope($u);$where='t.financial_year_id=?';$args=[$year];if($dept){$where.=' AND t.department_id=?';$args[]=$dept;}$page=max(1,nonnegativeInt($_GET,'page',1));$offset=($page-1)*50;return query("SELECT t.*,b.name AS item,p.display_name AS actor,d.name AS department FROM stock_transactions t JOIN stock_batches b ON b.id=t.batch_id JOIN profiles p ON p.user_id=t.actor_id JOIN departments d ON d.id=t.department_id WHERE $where ORDER BY t.id DESC LIMIT 50 OFFSET $offset",$args)->fetchAll();});

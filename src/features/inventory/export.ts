@@ -1,0 +1,6 @@
+import type { StockItem, Movement } from './model';
+export async function exportReport(stock:StockItem[], movements:Movement[], year:string, format:'xlsx'|'pdf') {
+ const rows=stock.map(i=>({Item:i.name,SKU:i.sku,Department:i.department,'Financial Year':i.year,'Stock In':movements.filter(m=>m.itemId===i.id&&m.type==='Stock In').reduce((n,m)=>n+m.quantity,0),'Stock Out':movements.filter(m=>m.itemId===i.id&&m.type==='Stock Out').reduce((n,m)=>n+m.quantity,0),Balance:i.quantity,'Value (USD)':i.cost*i.quantity,'Low Stock':i.quantity<=i.threshold?'Yes':'No'}));
+ if(format==='xlsx'){const XLSX=await import('xlsx');const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.json_to_sheet(rows),'Inventory');XLSX.writeFile(book,`Stockroom-${year}.xlsx`);}
+ else {const {jsPDF}=await import('jspdf');const doc=new jsPDF({orientation:'landscape'});doc.setFontSize(20);doc.text('Stockroom | Inventory report',14,20);doc.setFontSize(10);doc.text(`Financial year ${year} • Demo data`,14,30);let y=44;rows.forEach(row=>{if(y>185){doc.addPage();y=20;}doc.text(`${row.Item} | ${row.Department} | In: ${row['Stock In']} | Out: ${row['Stock Out']} | Balance: ${row.Balance} | USD ${row['Value (USD)']}`,14,y);y+=10;});doc.save(`Stockroom-${year}.pdf`);}
+}

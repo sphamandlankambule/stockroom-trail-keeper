@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Inventory architecture
+- Keep inventory business validation in the browser-safe feature model; demo screens and tests share it to prevent rule drift.
+- Use a root inventory provider for session-only demonstration data; never present demo roles as authenticated authorization.
+- Keep the deployable PHP/MySQL service in `xampp/`, outside the TanStack runtime; XAMPP owns its database transactions and verified access control.
+- Use individual TanStack content routes around the shared workspace; every content route owns its metadata.
