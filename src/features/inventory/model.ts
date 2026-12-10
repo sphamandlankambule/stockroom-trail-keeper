@@ -24,6 +24,7 @@ export const seedMovements: Movement[] = [
  {id:'TXN-1026',itemId:'IT-003',item:'A4 Copy Paper · 500 sheets',type:'Stock Out',quantity:12,department:'Administration',year:'2026-2027',date:'2026-12-08T14:20:00Z',person:'James Carter'},
  {id:'TXN-1025',itemId:'IT-009',item:'USB-C Docking Station',type:'Stock In',quantity:28,department:'Information Technology',year:'2026-2027',date:'2026-12-08T11:15:00Z',person:'Alex Morgan'},
  {id:'TXN-1024',itemId:'IT-006',item:'Toner Cartridge · HP 58A',type:'Stock Out',quantity:8,department:'Finance',year:'2026-2027',date:'2026-12-07T10:00:00Z',person:'Emma Davis'},
+ ...[['07',42,18],['08',58,31],['09',37,26],['10',64,40],['11',49,35]].flatMap(([m,i,o],n)=>[{id:`TXN-10${n}0`,itemId:'IT-005',item:'Logitech MX Master 3S',type:'Stock In' as const,quantity:Number(i),department:'Information Technology',year:'2026-2027',date:`2026-${m}-15T10:00:00Z`,person:'Alex Morgan'},{id:`TXN-10${n}1`,itemId:'IT-005',item:'Logitech MX Master 3S',type:'Stock Out' as const,quantity:Number(o),department:'Information Technology',year:'2026-2027',date:`2026-${m}-20T10:00:00Z`,person:'Sarah Wilson'}]),
 ];
 export function canManageUsers(role: Role) { return role === 'Admin'; }
 export function canMoveStock(role: Role) { return role === 'Admin' || role === 'Store Keeper'; }
