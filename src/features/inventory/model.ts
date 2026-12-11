@@ -16,6 +16,7 @@ export const seedStock: StockItem[] = [
  {id:'IT-008',name:'Epson EB-X49 Projector',sku:'EQP-001',category:'Equipment',department:'Operations',supplier:'Epson',year:'2026-2027',quantity:8,threshold:2,cost:540,serialized:true,serials:Array.from({length:8},(_,i)=>`EP-X49-${101+i}`),status:'In Stock'},
  {id:'IT-009',name:'USB-C Docking Station',sku:'ELC-004',category:'Electronics',department:'Information Technology',supplier:'Dell Technologies',year:'2026-2027',quantity:28,threshold:8,cost:120,serialized:false,serials:[],status:'In Stock'},
  {id:'IT-010',name:'Notebooks · A5 ruled',sku:'OFF-003',category:'Office Supplies',department:'Finance',supplier:'Office Depot',year:'2026-2027',quantity:120,threshold:30,cost:3,serialized:false,serials:[],status:'In Stock'},
+ {id:'IT-012',name:'HDMI Cable · 2m',sku:'ELC-006',category:'Electronics',department:'Information Technology',supplier:'Office Depot',year:'2026-2027',quantity:0,threshold:10,cost:12,serialized:false,serials:[],status:'In Stock'},
  {id:'IT-011',name:'Dell Latitude 5430',sku:'ELC-005',category:'Electronics',department:'Information Technology',supplier:'Dell Technologies',year:'2025-2026',quantity:12,threshold:5,cost:780,serialized:true,serials:Array.from({length:12},(_,i)=>`DL-5430-${101+i}`),status:'In Stock'},
 ];
 export const seedMovements: Movement[] = [
@@ -28,6 +29,14 @@ export const seedMovements: Movement[] = [
 ];
 export function canManageUsers(role: Role) { return role === 'Admin'; }
 export function canMoveStock(role: Role) { return role === 'Admin' || role === 'Store Keeper'; }
+export const statusFilters: string[] = ['All statuses', 'In Stock', 'Low stock', 'Out of stock', 'Under Maintenance', 'Decommissioned'];
+export function isOutOfStock(item: StockItem) { return item.quantity === 0; }
+export function matchesStatusFilter(item: StockItem, status: string) {
+ if (status === 'All statuses') return true;
+ if (status === 'Low stock') return item.quantity <= item.threshold;
+ if (status === 'Out of stock') return isOutOfStock(item);
+ return item.status === status;
+}
 export function scopeStock(stock: StockItem[], year: string, department: string) { return stock.filter(i=>i.year===year && (department==='All departments' || i.department===department)); }
 export function validateSerials(serials: string[], quantity: number, stock: StockItem[]) {
  if(serials.length!==quantity) return 'Enter one serial number for each item.';
