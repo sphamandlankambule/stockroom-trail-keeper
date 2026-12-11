@@ -46,4 +46,38 @@ export function validateDispatch(item: StockItem, quantity: number, year: string
  if(item.serialized && (selectedSerials.length!==quantity || new Set(selectedSerials).size!==quantity || selectedSerials.some(s=>!item.serials.includes(s)))) return 'Select one available serial number per item.';
  return null;
 }
-export const money = (n: number) => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+export const money = (n: number, currency = 'USD') => new Intl.NumberFormat('en-US',{style:'currency',currency,maximumFractionDigits:0}).format(n);
+
+export interface FinancialYear { name: string; start: string; end: string; }
+export interface DemoMember { id: string; name: string; email: string; department: string; active: boolean; }
+export const initialFinancialYears: FinancialYear[] = years.map(name => ({name, start: `${name.slice(0,4)}-07-01`, end: `${name.slice(5)}-06-30`}));
+export const reportingCurrencies = ['USD', 'EUR', 'GBP', 'ZAR', 'KES', 'UGX', 'TZS', 'NGN', 'GHS', 'INR', 'CAD', 'AUD'];
+export function validateFinancialYear(year: FinancialYear, existing: FinancialYear[]) {
+ const validDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
+ if (!year.name.trim() || year.name.length > 20) return 'Enter a financial year name of up to 20 characters.';
+ if (!validDate(year.start) || !validDate(year.end) || year.start > year.end) return 'Enter valid start and end dates.';
+ if (existing.some(y => y.name.toLowerCase() === year.name.trim().toLowerCase())) return 'This financial year already exists.';
+ if (existing.some(y => y.start <= year.end && y.end >= year.start)) return 'Financial years cannot overlap.';
+ return null;
+}
+export function validateDirectoryName(name: string, list: string[], previous?: string) {
+ if (!name.trim() || name.trim().length > 120) return 'Enter a name of up to 120 characters.';
+ if (list.some(n => n !== previous && n.toLowerCase() === name.trim().toLowerCase())) return 'This name already exists.';
+ return null;
+}
+export function directoryInUse(kind: 'Categories'|'Departments', name: string, stock: StockItem[], movements: Movement[], members: DemoMember[]) {
+ return stock.some(i => (kind === 'Categories' ? i.category : i.department) === name) || (kind === 'Departments' && (movements.some(m => m.department === name) || members.some(m => m.department === name)));
+}
+export function validateMemberCreation(role: Role, member: DemoMember, password: string, assignedRole: Role, members: DemoMember[]) {
+ if (!canManageUsers(role)) return 'Only administrators can create users.';
+ if (!member.name.trim() || member.name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(member.email)) return 'Enter a name and valid email.';
+ if (members.some(m => m.email.toLowerCase() === member.email.toLowerCase())) return 'This email already exists.';
+ if (password.length < 12 || password.length > 200) return 'Passwords must contain 12–200 characters.';
+ if (assignedRole === 'Staff/Receiver' && !member.department) return 'Staff/Receiver requires a department.';
+ return null;
+}
+export function validateMemberAction(role: Role, actorId: string, targetId: string) {
+ if (!canManageUsers(role)) return 'Only administrators can manage users.';
+ if (actorId === targetId) return 'Use another administrator to change your own access.';
+ return null;
+}

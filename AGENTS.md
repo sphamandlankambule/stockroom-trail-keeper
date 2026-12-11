@@ -34,3 +34,6 @@ use the editor.
 - Use a root inventory provider for session-only demonstration data; never present demo roles as authenticated authorization.
 - Keep the deployable PHP/MySQL service in `xampp/`, outside the TanStack runtime; XAMPP owns its database transactions and verified access control.
 - Use individual TanStack content routes around the shared workspace; every content route owns its metadata.
+
+- Keep administration screens in the inventory management module and share state through the root demo provider so changes survive navigation without implying live authorization.
+- Deny deleting referenced configuration or users in the PHP service to preserve stock and audit history; revoke sessions when account activation changes.

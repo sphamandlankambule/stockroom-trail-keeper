@@ -14,8 +14,8 @@ Base URL: `http://localhost/stockroom/api`
 | Endpoint | Method | Roles |
 |---|---|---|
 | login.php / logout.php / me.php | POST / POST / GET | everyone with an account |
-| admin/users.php | GET, POST (create), PATCH (edit) | Admin |
-| admin/config.php?entity=categories\|departments\|suppliers\|financial_years\|settings | GET, POST, PATCH | Admin |
+| admin/users.php | GET, POST (create), PATCH (edit or activate/deactivate), DELETE | Admin |
+| admin/config.php?entity=categories\|departments\|suppliers\|financial_years\|settings | GET, POST, PATCH, DELETE (unused categories/departments only) | Admin |
 | lookups.php | GET | signed in |
 | inventory.php?financial_year_id=1&department_id=2&search=&sort=name&page=1 | GET | signed in (Staff see own department) |
 | add_stock.php | POST | Admin, Store Keeper |
@@ -41,3 +41,14 @@ await call('stock_out.php', token, { method: 'POST', body: JSON.stringify({ requ
 const report = await call('reports.php?financial_year_id=1&department_id=1', token);
 ```
 Sign out with `logout.php` when finished. Signature IP addresses are recorded by the server, not trusted from the client.
+
+## Management requests
+- Create financial year: POST `admin/config.php` with `entity: "financial_years"`, `name`, `start_date`, `end_date`. Dates must be real and non-overlapping.
+- Set reporting currency: POST `admin/config.php` with `entity: "settings"`, `key: "currency"`, and `value` (USD, EUR, GBP, ZAR, KES, UGX, TZS, NGN, GHS, INR, CAD, AUD). Reports return the currency; this does not convert existing amounts.
+- Rename category/department: PATCH `admin/config.php` with `entity`, `id`, `name`.
+- Delete unused category/department: DELETE `admin/config.php` with `entity`, `id`. Referenced groups are protected.
+- Activate/deactivate user: PATCH `admin/users.php` with `id` and boolean `active`. Existing sessions are revoked.
+- Delete user: DELETE `admin/users.php` with `id`. Self-deletion and users referenced by stock, signatures, or audit history are protected; deactivate instead.
+- Create user: POST `admin/users.php` with `email`, `display_name`, `password` (12–200 characters), `role`, optional `department_id`, and optional boolean `active`. Staff/Receiver requires a department.
+
+All management actions require an authenticated Admin token. Preview controls remain session-only demonstrations, not live authorization. No schema changes are needed for these endpoints.
